@@ -1,0 +1,256 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>CalcPrint 3D — Calculadora de Viabilidade</title>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet" />
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <div class="bg-mesh"></div>
+
+  <!-- HEADER -->
+  <header class="header">
+    <div class="header-inner">
+      <div class="logo">
+        <div class="logo-icon">
+          <svg width="24" height="24" viewBox="0 0 28 28" fill="none">
+            <polygon points="14,2 26,9 26,19 14,26 2,19 2,9" fill="none" stroke="#7c6fff" stroke-width="2"/>
+            <polygon points="14,7 21,11 21,17 14,21 7,17 7,11" fill="#7c6fff" opacity="0.35"/>
+            <circle cx="14" cy="14" r="3" fill="#7c6fff"/>
+          </svg>
+        </div>
+        <div>
+          <span class="logo-title">CalcPrint <em>3D</em></span>
+          <span class="logo-sub">Calculadora de Viabilidade</span>
+        </div>
+      </div>
+      <div class="header-badge"><span class="badge-dot"></span>Taxas 2025</div>
+    </div>
+  </header>
+
+  <main class="main">
+    <div class="container">
+      <div class="layout">
+
+        <!-- ===== FORM ===== -->
+        <div class="form-col">
+          <div class="form-card">
+
+            <!-- PLATAFORMA -->
+            <div class="field-block">
+              <label class="field-label">Onde você vai vender?</label>
+              <div class="platform-grid">
+                <button class="platform-btn active" data-platform="shopee" onclick="selectPlatform('shopee')">
+                  <span class="plat-emoji">🛍️</span>
+                  <span class="plat-name">Shopee</span>
+                  <span class="plat-rate">~16%</span>
+                </button>
+                <button class="platform-btn" data-platform="ml_classic" onclick="selectPlatform('ml_classic')">
+                  <span class="plat-emoji">🛒</span>
+                  <span class="plat-name">ML Clássico</span>
+                  <span class="plat-rate">~12%+R$5</span>
+                </button>
+                <button class="platform-btn" data-platform="ml_premium" onclick="selectPlatform('ml_premium')">
+                  <span class="plat-emoji">⭐</span>
+                  <span class="plat-name">ML Premium</span>
+                  <span class="plat-rate">~19%</span>
+                </button>
+                <button class="platform-btn" data-platform="direct" onclick="selectPlatform('direct')">
+                  <span class="plat-emoji">💼</span>
+                  <span class="plat-name">Direto</span>
+                  <span class="plat-rate">~3.5%</span>
+                </button>
+              </div>
+            </div>
+
+            <div class="form-divider"></div>
+
+            <!-- CUSTO DO FILAMENTO -->
+            <div class="field-block">
+              <label class="field-label" for="filamentPrice">
+                Custo do filamento
+                <span class="field-sub">Preço por kg do rolo</span>
+              </label>
+              <div class="main-input-wrap">
+                <span class="main-prefix">R$</span>
+                <input type="number" id="filamentPrice" value="100" min="0" step="1" placeholder="100" />
+                <span class="main-suffix">/kg</span>
+              </div>
+            </div>
+
+            <!-- PREÇO DE VENDA -->
+            <div class="field-block">
+              <label class="field-label" for="salePrice">
+                Preço de venda
+                <span class="field-sub">Quanto está na plataforma</span>
+              </label>
+              <div class="main-input-wrap">
+                <span class="main-prefix">R$</span>
+                <input type="number" id="salePrice" value="" min="0" step="1" placeholder="0,00" />
+              </div>
+            </div>
+
+            <!-- PESO DO FILAMENTO -->
+            <div class="field-block">
+              <label class="field-label" for="filamentWeight">
+                Quanto de filamento a peça usa?
+                <span class="field-sub">Verifique no Cura, PrusaSlicer ou Bambu Studio</span>
+              </label>
+              <div class="main-input-wrap">
+                <input type="number" id="filamentWeight" value="" min="0" step="1" placeholder="0" />
+                <span class="main-suffix">g</span>
+              </div>
+            </div>
+
+            <!-- BOTÃO CALCULAR -->
+            <button class="calc-btn" id="calcBtn" onclick="runCalculation()">
+              <span id="calcBtnText">Calcular Viabilidade</span>
+              <svg id="calcBtnIcon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><line x1="5" y1="12" x2="19" y2="12"/><polyline points="12 5 19 12 12 19"/></svg>
+            </button>
+
+            <!-- CUSTOS FIXOS -->
+            <div class="fixed-footer">
+              <div class="fixed-items">
+                <span>⚡ <span id="dEnergy">R$1,00</span></span>
+                <span class="fdot">·</span>
+                <span>📦 <span id="dPkg">R$2,00</span></span>
+                <span class="fdot">·</span>
+                <span>🛡️ <span id="dErr">10%</span> erro</span>
+              </div>
+              <button class="fixed-edit-btn" id="fixedEditBtn" onclick="toggleFixedEdit()">
+                <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"/><path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"/></svg>
+                Ajustar custos
+              </button>
+            </div>
+
+            <!-- EDITAR CUSTOS FIXOS -->
+            <div class="fixed-edit-panel" id="fixedEditPanel">
+              <div class="fep-row">
+                <div class="fep-group">
+                  <label>⚡ Energia / peça</label>
+                  <div class="fep-input"><span>R$</span><input type="number" id="energyCost" value="1.00" min="0" step="0.10" /></div>
+                </div>
+                <div class="fep-group">
+                  <label>📦 Embalagem / peça</label>
+                  <div class="fep-input"><span>R$</span><input type="number" id="packagingCost" value="2.00" min="0" step="0.50" /></div>
+                </div>
+                <div class="fep-group">
+                  <label>🛡️ Margem de erro</label>
+                  <div class="fep-input"><input type="number" id="errorMargin" value="10" min="0" max="50" step="1" /><span>%</span></div>
+                </div>
+              </div>
+            </div>
+
+          </div><!-- /form-card -->
+        </div>
+
+        <!-- ===== RESULTADOS ===== -->
+        <div class="results-col">
+
+          <!-- ESTADO VAZIO -->
+          <div class="results-empty" id="resultsEmpty">
+            <div class="empty-icon">🧮</div>
+            <p class="empty-title">Preencha os dados</p>
+            <p class="empty-sub">Selecione a plataforma, informe o preço, o custo do filamento e o peso da peça, depois clique em <strong>Calcular</strong>.</p>
+          </div>
+
+          <!-- RESULTADO PREENCHIDO -->
+          <div class="results-card" id="resultsCard">
+
+            <!-- VEREDICTO -->
+            <div class="verdict-block" id="verdictBlock">
+              <div class="verdict-icon" id="verdictIcon">—</div>
+              <div class="verdict-text" id="verdictText">—</div>
+              <div class="verdict-sub" id="verdictSub">—</div>
+            </div>
+
+            <!-- LUCRO -->
+            <div class="profit-block">
+              <div class="profit-row">
+                <div class="profit-item">
+                  <p class="profit-label">Lucro por Unidade</p>
+                  <p class="profit-value" id="profitValue">—</p>
+                </div>
+                <div class="profit-divider"></div>
+                <div class="profit-item">
+                  <p class="profit-label">Margem Líquida</p>
+                  <p class="profit-value" id="marginValue">—</p>
+                </div>
+              </div>
+            </div>
+
+            <!-- BREAKDOWN -->
+            <div class="breakdown-list">
+              <div class="bl-item">
+                <span class="bl-dot" style="background:#7c6fff"></span>
+                <span class="bl-label">Material</span>
+                <span class="bl-value" id="matCost">—</span>
+              </div>
+              <div class="bl-item">
+                <span class="bl-dot" style="background:#f59e0b"></span>
+                <span class="bl-label">Energia + Embalagem</span>
+                <span class="bl-value" id="fixedCostDisplay">—</span>
+              </div>
+              <div class="bl-item">
+                <span class="bl-dot" style="background:#ff7c7c"></span>
+                <span class="bl-label">Margem de erro</span>
+                <span class="bl-value" id="errorDisplay">—</span>
+              </div>
+              <div class="bl-item">
+                <span class="bl-dot" style="background:#63b3ed"></span>
+                <span class="bl-label">Taxas da plataforma</span>
+                <span class="bl-value" id="platCost">—</span>
+              </div>
+              <div class="bl-divider"></div>
+              <div class="bl-item bl-total">
+                <span class="bl-label">Custo Total</span>
+                <span class="bl-value" id="totalCostDisplay">—</span>
+              </div>
+              <div class="bl-item bl-sale">
+                <span class="bl-label">Preço de Venda</span>
+                <span class="bl-value" id="salePriceDisplay">—</span>
+              </div>
+            </div>
+
+            <!-- CHART -->
+            <div class="chart-wrap">
+              <canvas id="costChart" height="180"></canvas>
+            </div>
+
+            <!-- MÉTRICAS -->
+            <div class="metrics-grid">
+              <div class="metric-card">
+                <p class="met-label">ROI</p>
+                <p class="met-value" id="metRoi">—</p>
+              </div>
+              <div class="metric-card">
+                <p class="met-label">Markup</p>
+                <p class="met-value" id="metMarkup">—</p>
+              </div>
+              <div class="metric-card">
+                <p class="met-label">Preço Mínimo</p>
+                <p class="met-value met-sm" id="metBreakeven">—</p>
+              </div>
+              <div class="metric-card">
+                <p class="met-label">Custo / grama</p>
+                <p class="met-value met-sm" id="metCostPerG">—</p>
+              </div>
+            </div>
+
+          </div><!-- /results-card -->
+        </div>
+
+      </div><!-- /layout -->
+    </div><!-- /container -->
+  </main>
+
+  <footer class="footer">
+    <p>CalcPrint 3D &mdash; Taxas Shopee e Mercado Livre são estimativas para 2025. Confirme sempre na sua conta antes de precificar.</p>
+  </footer>
+
+  <script src="app.js"></script>
+</body>
+</html>
