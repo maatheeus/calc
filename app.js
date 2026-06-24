@@ -1,7 +1,7 @@
 'use strict';
 
 const PLATFORMS = {
-  shopee:     { commission: 14, payment: 2,    fixedFee: 0,    info: 'Shopee: 14% comissão + 2% pagamento.' },
+  shopee:     { commission: 20, payment: 0,    fixedFee: 4.00, info: 'Shopee: 20% comissão + R$4,00 taxa fixa.' },
   ml_classic: { commission: 12, payment: 0,    fixedFee: 5.00, info: 'ML Clássico: ~12% + R$5,00 taxa fixa.' },
   ml_premium: { commission: 19, payment: 0,    fixedFee: 0,    info: 'ML Premium: ~19% comissão.' },
   direct:     { commission: 0,  payment: 3.49, fixedFee: 0,    info: 'Direto: ~3.49% gateway/PIX.' }
